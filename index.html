@@ -1,0 +1,2005 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MAXMEDIA CREATIVES — Invoice Generator</title>
+  <style>
+    :root {
+      --black: #000000;
+      --charcoal: #1a1a1a;
+      --dark-grey: #333333;
+      --mid-grey: #666666;
+      --muted-grey: #888888;
+      --border-dark: #222222;
+      --border-light: #dcdcdc;
+      --surface-subtle: #f5f5f5;
+      --surface-canvas: #ececec;
+      --white: #ffffff;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: var(--font-sans);
+      color: var(--charcoal);
+      background: var(--surface-canvas);
+      -webkit-font-smoothing: antialiased;
+      line-height: 1.45;
+    }
+
+    /* ==================== TOP TOOLBAR ==================== */
+    .app-toolbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: var(--black);
+      color: var(--white);
+      border-bottom: 1px solid #2b2b2b;
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .toolbar-brand {
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+    }
+
+    .toolbar-brand h1 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--white);
+    }
+
+    .toolbar-brand span {
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #a8a8a8;
+      border-left: 1px solid #444;
+      padding-left: 12px;
+    }
+
+    .toolbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      padding: 9px 15px;
+      border-radius: 2px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .btn svg {
+      width: 14px;
+      height: 14px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .btn-primary {
+      background: var(--white);
+      color: var(--black);
+      border-color: var(--white);
+    }
+    .btn-primary:hover {
+      background: #e5e5e5;
+      border-color: #e5e5e5;
+    }
+
+    .btn-outline-light {
+      background: transparent;
+      color: var(--white);
+      border-color: #555555;
+    }
+    .btn-outline-light:hover {
+      background: #222222;
+      border-color: var(--white);
+    }
+
+    .btn-dark {
+      background: var(--black);
+      color: var(--white);
+      border-color: var(--black);
+    }
+    .btn-dark:hover {
+      background: #2a2a2a;
+    }
+
+    .btn-outline-dark {
+      background: var(--white);
+      color: var(--charcoal);
+      border-color: var(--border-dark);
+    }
+    .btn-outline-dark:hover {
+      background: var(--surface-subtle);
+    }
+
+    .btn-sm {
+      padding: 6px 10px;
+      font-size: 11px;
+    }
+
+    /* ==================== MOBILE VIEW SWITCHER ==================== */
+    .mobile-tabs {
+      display: none;
+      background: var(--white);
+      border-bottom: 1px solid var(--border-light);
+      padding: 8px 16px;
+      gap: 8px;
+    }
+
+    .mobile-tab-btn {
+      flex: 1;
+      padding: 9px 12px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      background: var(--surface-subtle);
+      color: var(--mid-grey);
+      border: 1px solid var(--border-light);
+      border-radius: 2px;
+      cursor: pointer;
+    }
+
+    .mobile-tab-btn.active {
+      background: var(--black);
+      color: var(--white);
+      border-color: var(--black);
+    }
+
+    /* ==================== WORKSPACE LAYOUT ==================== */
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(420px, 500px) 1fr;
+      min-height: calc(100vh - 58px);
+      align-items: start;
+    }
+
+    /* ==================== LEFT EDITOR PANEL ==================== */
+    .editor-panel {
+      background: var(--white);
+      border-right: 1px solid var(--border-light);
+      padding: 20px 22px 48px;
+      height: calc(100vh - 58px);
+      overflow-y: auto;
+    }
+
+    .editor-summary-strip {
+      background: var(--charcoal);
+      color: var(--white);
+      padding: 14px 16px;
+      margin-bottom: 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      border-radius: 2px;
+    }
+
+    .editor-summary-strip .strip-label {
+      font-size: 10px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #bdbdbd;
+      display: block;
+    }
+
+    .editor-summary-strip .strip-amount {
+      font-size: 20px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.02em;
+    }
+
+    .editor-summary-strip .strip-meta {
+      text-align: right;
+      font-size: 11px;
+      color: #d4d4d4;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .editor-section {
+      border: 1px solid var(--border-light);
+      margin-bottom: 16px;
+      background: var(--white);
+      border-radius: 2px;
+    }
+
+    .editor-section-header {
+      background: var(--surface-subtle);
+      border-bottom: 1px solid var(--border-light);
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .editor-section-header h2 {
+      margin: 0;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--black);
+    }
+
+    .editor-section-body {
+      padding: 14px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .form-group.full {
+      grid-column: 1 / -1;
+    }
+
+    .form-group label {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--dark-grey);
+    }
+
+    .form-control {
+      width: 100%;
+      padding: 8px 10px;
+      font-family: inherit;
+      font-size: 13px;
+      color: var(--black);
+      background: var(--white);
+      border: 1px solid #cccccc;
+      border-radius: 2px;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .form-control:focus {
+      outline: none;
+      border-color: var(--black);
+      background: #fcfcfc;
+    }
+
+    .form-control.invalid {
+      border-color: var(--black);
+      background: #f2f2f2;
+      box-shadow: inset 0 0 0 1px var(--black);
+    }
+
+    textarea.form-control {
+      resize: vertical;
+      min-height: 60px;
+    }
+
+    .input-with-btn {
+      display: flex;
+      gap: 6px;
+    }
+
+    .input-with-btn .form-control {
+      flex: 1;
+    }
+
+    .validation-msg {
+      display: none;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--black);
+      background: #efefef;
+      border-left: 3px solid var(--black);
+      padding: 6px 10px;
+      margin-top: 8px;
+    }
+
+    .validation-msg.visible {
+      display: block;
+    }
+
+    /* Line Item Cards in Editor */
+    .items-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .item-card {
+      border: 1px solid var(--border-light);
+      background: #fafafa;
+      padding: 10px 12px;
+      border-radius: 2px;
+    }
+
+    .item-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .item-index {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--mid-grey);
+    }
+
+    .btn-remove-row {
+      background: transparent;
+      border: 1px solid #cccccc;
+      color: var(--dark-grey);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 8px;
+      cursor: pointer;
+      border-radius: 2px;
+    }
+
+    .btn-remove-row:hover {
+      background: var(--black);
+      color: var(--white);
+      border-color: var(--black);
+    }
+
+    .item-card-fields {
+      display: grid;
+      grid-template-columns: 1fr 90px 120px;
+      gap: 8px;
+      align-items: end;
+    }
+
+    .item-line-preview {
+      margin-top: 7px;
+      padding-top: 6px;
+      border-top: 1px dashed #d8d8d8;
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--mid-grey);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .item-line-preview strong {
+      color: var(--black);
+    }
+
+    .add-item-wrap {
+      margin-top: 12px;
+    }
+
+    /* ==================== RIGHT PREVIEW PANEL ==================== */
+    .preview-panel {
+      padding: 28px 32px 48px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      overflow-y: auto;
+      height: calc(100vh - 58px);
+    }
+
+    .preview-topbar {
+      width: 100%;
+      max-width: 210mm;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--mid-grey);
+    }
+
+    /* ==================== A4 INVOICE SHEET ==================== */
+    .invoice-paper {
+      width: 100%;
+      max-width: 210mm;
+      min-height: 297mm;
+      background: var(--white);
+      color: var(--charcoal);
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.12);
+      border: 1px solid #d8d8d8;
+      padding: 14mm 14mm 12mm;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Invoice Header */
+    .inv-header {
+      background: var(--black);
+      color: var(--white);
+      padding: 20px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+    }
+
+    .inv-brand-name {
+      margin: 0;
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--white);
+      line-height: 1.15;
+    }
+
+    .inv-brand-tagline {
+      margin: 6px 0 0;
+      font-size: 9.5px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #cccccc;
+    }
+
+    .inv-title-block {
+      text-align: right;
+    }
+
+    .inv-doc-title {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--white);
+      line-height: 1.15;
+    }
+
+    .inv-status-pill {
+      display: inline-block;
+      margin-top: 8px;
+      padding: 3px 10px;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      border-radius: 1px;
+    }
+
+    .inv-status-pill.status-draft {
+      background: transparent;
+      color: #cccccc;
+      border: 1px dashed #888888;
+    }
+
+    .inv-status-pill.status-unpaid {
+      background: transparent;
+      color: var(--white);
+      border: 1px solid var(--white);
+    }
+
+    .inv-status-pill.status-paid {
+      background: var(--white);
+      color: var(--black);
+      border: 1px solid var(--white);
+    }
+
+    .inv-status-pill.status-partially-paid {
+      background: #404040;
+      color: var(--white);
+      border: 1px solid #d4d4d4;
+    }
+
+    /* Metadata Strip */
+    .inv-meta-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      border: 1px solid var(--border-light);
+      border-top: none;
+      margin-bottom: 18px;
+    }
+
+    .inv-meta-cell {
+      padding: 9px 12px;
+      border-right: 1px solid var(--border-light);
+    }
+
+    .inv-meta-cell:last-child {
+      border-right: none;
+    }
+
+    .inv-meta-label {
+      display: block;
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--mid-grey);
+      margin-bottom: 3px;
+    }
+
+    .inv-meta-value {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--black);
+      font-variant-numeric: tabular-nums;
+      word-break: break-word;
+    }
+
+    /* Billing Grid */
+    .inv-parties {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      margin-bottom: 20px;
+    }
+
+    .inv-party-box {
+      border: 1px solid var(--border-light);
+    }
+
+    .inv-party-header {
+      background: var(--charcoal);
+      color: var(--white);
+      padding: 6px 12px;
+      font-size: 9.5px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    .inv-party-body {
+      padding: 11px 12px;
+      font-size: 11.5px;
+      color: var(--dark-grey);
+    }
+
+    .inv-party-name {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--black);
+      margin: 0 0 4px;
+    }
+
+    .inv-party-line {
+      margin: 2px 0;
+      white-space: pre-line;
+    }
+
+    .inv-party-gstin {
+      margin-top: 6px;
+      padding-top: 5px;
+      border-top: 1px solid #ececec;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--black);
+    }
+
+    /* Itemised Table */
+    .inv-table-wrap {
+      margin-bottom: 18px;
+    }
+
+    table.inv-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 11.5px;
+    }
+
+    table.inv-table thead {
+      display: table-header-group;
+    }
+
+    table.inv-table thead th {
+      background: var(--black);
+      color: var(--white);
+      font-size: 9.5px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 9px 10px;
+      border: 1px solid var(--black);
+      text-align: left;
+    }
+
+    table.inv-table tbody tr {
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    table.inv-table tbody tr:nth-child(even) {
+      background: #fafafa;
+    }
+
+    table.inv-table tbody td {
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--border-light);
+      border-left: 1px solid #ececec;
+      border-right: 1px solid #ececec;
+      vertical-align: top;
+      color: var(--charcoal);
+    }
+
+    table.inv-table th.num,
+    table.inv-table td.num {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    table.inv-table th.center,
+    table.inv-table td.center {
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+    }
+
+    table.inv-table td.desc-cell {
+      white-space: pre-line;
+      word-break: break-word;
+    }
+
+    table.inv-table td.bold {
+      font-weight: 700;
+      color: var(--black);
+    }
+
+    /* Payment & Summary Grid */
+    .inv-bottom-grid {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 18px;
+      margin-bottom: 18px;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    .inv-bank-box {
+      border: 1px solid var(--border-light);
+    }
+
+    .inv-bank-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 11px;
+    }
+
+    .inv-bank-table td {
+      padding: 6px 10px;
+      border-bottom: 1px solid #efefef;
+      vertical-align: top;
+    }
+
+    .inv-bank-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .inv-bank-table td.bank-lbl {
+      width: 38%;
+      color: var(--mid-grey);
+      font-weight: 600;
+    }
+
+    .inv-bank-table td.bank-val {
+      color: var(--black);
+      font-weight: 600;
+      word-break: break-word;
+    }
+
+    .inv-totals-box {
+      border: 1px solid var(--border-light);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .inv-totals-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 11.5px;
+    }
+
+    .inv-totals-table td {
+      padding: 7px 12px;
+      border-bottom: 1px solid #ececec;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .inv-totals-table td.tot-lbl {
+      color: var(--dark-grey);
+    }
+
+    .inv-totals-table td.tot-val {
+      text-align: right;
+      font-weight: 600;
+      color: var(--black);
+      white-space: nowrap;
+    }
+
+    .inv-totals-table tr.grand-row td {
+      background: #efefef;
+      font-weight: 700;
+      color: var(--black);
+      border-top: 1px solid var(--border-dark);
+      border-bottom: 1px solid var(--border-dark);
+    }
+
+    .inv-payable-bar {
+      background: var(--black);
+      color: var(--white);
+      padding: 12px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .inv-payable-bar span.pay-lbl {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    .inv-payable-bar span.pay-val {
+      font-size: 16px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.02em;
+    }
+
+    .inv-words-box {
+      border: 1px solid var(--border-light);
+      background: #fafafa;
+      padding: 8px 12px;
+      margin-bottom: 18px;
+      font-size: 11px;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    .inv-words-box strong {
+      text-transform: uppercase;
+      font-size: 9.5px;
+      letter-spacing: 0.08em;
+      color: var(--mid-grey);
+      margin-right: 6px;
+    }
+
+    /* Footer: Terms, Notes, Signature */
+    .inv-footer-grid {
+      display: grid;
+      grid-template-columns: 1.25fr 0.75fr;
+      gap: 18px;
+      margin-top: auto;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    .inv-terms-block {
+      border: 1px solid var(--border-light);
+      padding: 10px 12px;
+      font-size: 10.5px;
+      color: var(--dark-grey);
+    }
+
+    .inv-terms-title {
+      font-size: 9.5px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--black);
+      margin: 0 0 5px;
+    }
+
+    .inv-terms-text {
+      margin: 0 0 10px;
+      white-space: pre-line;
+    }
+
+    .inv-terms-text:last-child {
+      margin-bottom: 0;
+    }
+
+    .inv-signature-block {
+      border: 1px solid var(--border-light);
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      text-align: right;
+      min-height: 112px;
+    }
+
+    .inv-sig-for {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--black);
+      letter-spacing: 0.04em;
+    }
+
+    .inv-sig-line-wrap {
+      margin-top: 38px;
+      border-top: 1px solid var(--border-dark);
+      padding-top: 5px;
+    }
+
+    .inv-sig-label {
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--mid-grey);
+    }
+
+    .inv-thankyou {
+      margin-top: 16px;
+      padding: 9px 12px;
+      background: #efefef;
+      border-top: 1px solid var(--border-dark);
+      border-bottom: 2px solid var(--black);
+      text-align: center;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: var(--charcoal);
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    /* ==================== MODAL ==================== */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.55);
+      z-index: 200;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      background: var(--white);
+      border: 1px solid var(--black);
+      max-width: 400px;
+      width: 100%;
+      padding: 22px;
+    }
+
+    .modal-card h3 {
+      margin: 0 0 8px;
+      font-size: 15px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--black);
+    }
+
+    .modal-card p {
+      margin: 0 0 18px;
+      font-size: 13px;
+      color: var(--dark-grey);
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+
+    /* ==================== RESPONSIVE ==================== */
+    @media (max-width: 1080px) {
+      .mobile-tabs {
+        display: flex;
+      }
+
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+
+      .editor-panel,
+      .preview-panel {
+        height: auto;
+        overflow: visible;
+      }
+
+      .editor-panel.mobile-hidden,
+      .preview-panel.mobile-hidden {
+        display: none;
+      }
+
+      .preview-panel {
+        padding: 16px;
+      }
+
+      .invoice-paper {
+        min-height: auto;
+        padding: 18px;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .app-toolbar {
+        padding: 12px 14px;
+      }
+      .toolbar-brand span {
+        display: none;
+      }
+      .form-grid,
+      .item-card-fields,
+      .inv-meta-strip,
+      .inv-parties,
+      .inv-bottom-grid,
+      .inv-footer-grid {
+        grid-template-columns: 1fr;
+      }
+      .inv-meta-cell {
+        border-right: none;
+        border-bottom: 1px solid var(--border-light);
+      }
+      .inv-meta-cell:last-child {
+        border-bottom: none;
+      }
+      .inv-header {
+        flex-direction: column;
+      }
+      .inv-title-block {
+        text-align: left;
+      }
+    }
+
+    /* ==================== PRINT / SAVE AS PDF (A4 PORTRAIT) ==================== */
+    @page {
+      size: A4 portrait;
+      margin: 10mm;
+    }
+
+    @media print {
+      html, body {
+        background: #ffffff !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+
+      .app-toolbar,
+      .mobile-tabs,
+      .editor-panel,
+      .preview-topbar,
+      .modal-backdrop {
+        display: none !important;
+      }
+
+      .workspace {
+        display: block !important;
+        min-height: auto !important;
+      }
+
+      .preview-panel {
+        display: block !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        height: auto !important;
+        overflow: visible !important;
+      }
+
+      .invoice-paper {
+        width: 100% !important;
+        max-width: none !important;
+        min-height: auto !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        border: none !important;
+        box-shadow: none !important;
+      }
+
+      .inv-header,
+      .inv-party-header,
+      table.inv-table thead th,
+      .inv-payable-bar,
+      .inv-status-pill,
+      .inv-totals-table tr.grand-row td,
+      .inv-thankyou {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+
+      .inv-parties,
+      .inv-bottom-grid,
+      .inv-words-box,
+      .inv-footer-grid,
+      .inv-thankyou,
+      table.inv-table tbody tr {
+        break-inside: avoid !important;
+        page-break-inside: avoid !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- TOP NAVIGATION / ACTION BAR (Hidden in Print) -->
+  <header class="app-toolbar">
+    <div class="toolbar-brand">
+      <h1>MAXMEDIA CREATIVES</h1>
+      <span>Invoice Generator</span>
+    </div>
+    <div class="toolbar-actions">
+      <button type="button" class="btn btn-outline-light" id="btnReset">
+        <svg viewBox="0 0 24 24"><polyline points="1 4 1 10 7 10"></polyline><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path></svg>
+        Reset
+      </button>
+      <button type="button" class="btn btn-outline-light" id="btnPrint">
+        <svg viewBox="0 0 24 24"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg>
+        Print Invoice
+      </button>
+      <button type="button" class="btn btn-primary" id="btnPdf">
+        <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+        Save as PDF
+      </button>
+    </div>
+  </header>
+
+  <!-- MOBILE TABS -->
+  <div class="mobile-tabs">
+    <button type="button" class="mobile-tab-btn active" id="tabEdit">Edit Invoice</button>
+    <button type="button" class="mobile-tab-btn" id="tabPreview">Live Preview</button>
+  </div>
+
+  <!-- MAIN WORKSPACE -->
+  <main class="workspace">
+
+    <!-- LEFT EDITOR PANEL -->
+    <aside class="editor-panel" id="editorPanel">
+
+      <!-- Quick Live Payment Summary Strip -->
+      <div class="editor-summary-strip">
+        <div>
+          <span class="strip-label">Amount Payable</span>
+          <span class="strip-amount" id="stripPayable">₹1,18,000.00</span>
+        </div>
+        <div class="strip-meta">
+          <div id="stripSubtotal">Subtotal: ₹1,00,000.00</div>
+          <div id="stripGst">GST (18%): ₹18,000.00</div>
+        </div>
+      </div>
+
+      <!-- 1. INVOICE METADATA -->
+      <section class="editor-section">
+        <div class="editor-section-header">
+          <h2>1. Invoice Details</h2>
+        </div>
+        <div class="editor-section-body">
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="docHeading">Document Heading</label>
+              <select id="docHeading" class="form-control">
+                <option value="TAX INVOICE">TAX INVOICE</option>
+                <option value="INVOICE">INVOICE</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="invStatus">Invoice Status</label>
+              <select id="invStatus" class="form-control">
+                <option value="Unpaid">Unpaid</option>
+                <option value="Partially Paid">Partially Paid</option>
+                <option value="Paid">Paid</option>
+                <option value="Draft">Draft</option>
+              </select>
+            </div>
+            <div class="form-group full">
+              <label for="invNumber">Invoice Number</label>
+              <div class="input-with-btn">
+                <input type="text" id="invNumber" class="form-control" placeholder="MMC-2026-001" />
+                <button type="button" class="btn btn-outline-dark btn-sm" id="btnNextNum" title="Auto-increment invoice number">Next #</button>
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="invDate">Invoice Date</label>
+              <input type="date" id="invDate" class="form-control" />
+            </div>
+            <div class="form-group">
+              <label for="dueDate">Due Date</label>
+              <input type="date" id="dueDate" class="form-control" />
+            </div>
+            <div class="form-group full">
+              <label for="placeOfSupply">Place of Supply</label>
+              <input type="text" id="placeOfSupply" class="form-control" placeholder="Maharashtra (27)" />
+            </div>
+          </div>
+          <div class="validation-msg" id="dateError">Due Date cannot be earlier than Invoice Date.</div>
+        </div>
+      </section>
+
+      <!-- 2. BUSINESS INFORMATION -->
+      <section class="editor-section">
+        <div class="editor-section-header">
+          <h2>2. Business Information</h2>
+        </div>
+        <div class="editor-section-body">
+          <div class="form-grid">
+            <div class="form-group full">
+              <label for="bizName">Business Name</label>
+              <input type="text" id="bizName" class="form-control" />
+            </div>
+            <div class="form-group full">
+              <label for="bizTagline">Industry / Tagline</label>
+              <input type="text" id="bizTagline" class="form-control" />
+            </div>
+            <div class="form-group full">
+              <label for="bizAddress">Business Address</label>
+              <textarea id="bizAddress" class="form-control" rows="2"></textarea>
+            </div>
+            <div class="form-group">
+              <label for="bizEmail">Email</label>
+              <input type="email" id="bizEmail" class="form-control" />
+            </div>
+            <div class="form-group">
+              <label for="bizPhone">Phone Number</label>
+              <input type="text" id="bizPhone" class="form-control" />
+            </div>
+            <div class="form-group full">
+              <label for="bizGstin">GSTIN (Optional)</label>
+              <input type="text" id="bizGstin" class="form-control" placeholder="Leave blank if not applicable" />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. CLIENT INFORMATION -->
+      <section class="editor-section">
+        <div class="editor-section-header">
+          <h2>3. Client Information</h2>
+        </div>
+        <div class="editor-section-body">
+          <div class="form-grid">
+            <div class="form-group full">
+              <label for="clientName">Client / Company Name</label>
+              <input type="text" id="clientName" class="form-control" />
+            </div>
+            <div class="form-group full">
+              <label for="clientAddress">Client Billing Address</label>
+              <textarea id="clientAddress" class="form-control" rows="2"></textarea>
+            </div>
+            <div class="form-group">
+              <label for="clientEmail">Client Email</label>
+              <input type="email" id="clientEmail" class="form-control" />
+            </div>
+            <div class="form-group">
+              <label for="clientPhone">Client Phone</label>
+              <input type="text" id="clientPhone" class="form-control" />
+            </div>
+            <div class="form-group full">
+              <label for="clientGstin">Client GSTIN (Optional)</label>
+              <input type="text" id="clientGstin" class="form-control" placeholder="Leave blank if not applicable" />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. ITEMISED SERVICES -->
+      <section class="editor-section">
+        <div class="editor-section-header">
+          <h2>4. Itemised Services</h2>
+          <span id="itemCountBadge" style="font-size:11px; color:#666; font-weight:600;">3 Items</span>
+        </div>
+        <div class="editor-section-body">
+          <div class="items-list" id="itemsList"></div>
+          <div class="validation-msg" id="itemError">Quantity and Rate must be valid non-negative numbers.</div>
+          <div class="add-item-wrap">
+            <button type="button" class="btn btn-dark" id="btnAddRow" style="width:100%;">
+              <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+              Add Service Row
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. DISCOUNT, GST & PAYMENT -->
+      <section class="editor-section">
+        <div class="editor-section-header">
+          <h2>5. Discount, GST &amp; Payment</h2>
+        </div>
+        <div class="editor-section-body">
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="discountAmount">Discount (INR)</label>
+              <input type="number" id="discountAmount" class="form-control" min="0" step="0.01" value="0" />
+            </div>
+            <div class="form-group">
+              <label for="gstRate">GST Percentage</label>
+              <select id="gstRate" class="form-control">
+                <option value="0">0% (Exempt / Nil)</option>
+                <option value="5">5% GST</option>
+                <option value="12">12% GST</option>
+                <option value="18" selected>18% GST</option>
+                <option value="28">28% GST</option>
+              </select>
+            </div>
+            <div class="form-group full" id="amountPaidGroup" style="display:none;">
+              <label for="amountPaid">Amount Paid / Advance Received (INR)</label>
+              <input type="number" id="amountPaid" class="form-control" min="0" step="0.01" value="0" placeholder="Enter partial amount received" />
+            </div>
+          </div>
+          <div class="validation-msg" id="discountError">Discount must be between ₹0 and Subtotal.</div>
+          <div class="validation-msg" id="amountPaidError">Amount Paid must be between ₹0 and Grand Total.</div>
+        </div>
+      </section>
+
+      <!-- 6. PAYMENT & BANK DETAILS -->
+      <section class="editor-section">
+        <div class="editor-section-header">
+          <h2>6. Payment &amp; Bank Details</h2>
+        </div>
+        <div class="editor-section-body">
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="bankName">Bank Name</label>
+              <input type="text" id="bankName" class="form-control" />
+            </div>
+            <div class="form-group">
+              <label for="accHolder">Account Holder Name</label>
+              <input type="text" id="accHolder" class="form-control" />
+            </div>
+            <div class="form-group">
+              <label for="accNumber">Account Number</label>
+              <input type="text" id="accNumber" class="form-control" />
+            </div>
+            <div class="form-group">
+              <label for="ifscCode">IFSC Code</label>
+              <input type="text" id="ifscCode" class="form-control" />
+            </div>
+            <div class="form-group full">
+              <label for="upiId">UPI ID</label>
+              <input type="text" id="upiId" class="form-control" />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 7. FOOTER, TERMS & SIGNATURE -->
+      <section class="editor-section">
+        <div class="editor-section-header">
+          <h2>7. Terms, Notes &amp; Signature</h2>
+        </div>
+        <div class="editor-section-body">
+          <div class="form-grid">
+            <div class="form-group full">
+              <label for="paymentTerms">Payment Terms &amp; Conditions</label>
+              <textarea id="paymentTerms" class="form-control" rows="3"></textarea>
+            </div>
+            <div class="form-group full">
+              <label for="additionalNotes">Additional Notes</label>
+              <textarea id="additionalNotes" class="form-control" rows="2"></textarea>
+            </div>
+            <div class="form-group">
+              <label for="signatoryTitle">Authorised Signature Label</label>
+              <input type="text" id="signatoryTitle" class="form-control" />
+            </div>
+            <div class="form-group">
+              <label for="thankYouMsg">Thank-You Message</label>
+              <input type="text" id="thankYouMsg" class="form-control" />
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </aside>
+
+    <!-- RIGHT LIVE A4 INVOICE PREVIEW -->
+    <section class="preview-panel" id="previewPanel">
+      <div class="preview-topbar">
+        <span>Live A4 Print Preview</span>
+        <span>Tip: Use "Save as PDF" &amp; enable Background Graphics</span>
+      </div>
+
+      <article class="invoice-paper" id="invoicePaper">
+
+        <!-- A. HEADER -->
+        <div class="inv-header">
+          <div>
+            <h2 class="inv-brand-name" id="pBizName">MAXMEDIA CREATIVES</h2>
+            <p class="inv-brand-tagline" id="pBizTagline">CREATIVE AGENCY  |  GRAPHIC DESIGN  |  SOCIAL MEDIA  |  DIGITAL MARKETING</p>
+          </div>
+          <div class="inv-title-block">
+            <h3 class="inv-doc-title" id="pDocHeading">TAX INVOICE</h3>
+            <span class="inv-status-pill status-unpaid" id="pStatus">UNPAID</span>
+          </div>
+        </div>
+
+        <!-- METADATA STRIP -->
+        <div class="inv-meta-strip">
+          <div class="inv-meta-cell">
+            <span class="inv-meta-label">Invoice Number</span>
+            <span class="inv-meta-value" id="pInvNumber">MMC-2026-001</span>
+          </div>
+          <div class="inv-meta-cell">
+            <span class="inv-meta-label">Invoice Date</span>
+            <span class="inv-meta-value" id="pInvDate">24 Dec 2026</span>
+          </div>
+          <div class="inv-meta-cell">
+            <span class="inv-meta-label">Due Date</span>
+            <span class="inv-meta-value" id="pDueDate">08 Jan 2027</span>
+          </div>
+          <div class="inv-meta-cell">
+            <span class="inv-meta-label">Place of Supply</span>
+            <span class="inv-meta-value" id="pPlaceOfSupply">Maharashtra (27)</span>
+          </div>
+        </div>
+
+        <!-- B & C. BILLED BY & BILLED TO -->
+        <div class="inv-parties">
+          <div class="inv-party-box">
+            <div class="inv-party-header">Billed By (Business Details)</div>
+            <div class="inv-party-body">
+              <p class="inv-party-name" id="pBizName2">MAXMEDIA CREATIVES</p>
+              <p class="inv-party-line" id="pBizAddress"></p>
+              <p class="inv-party-line" id="pBizContact"></p>
+              <div class="inv-party-gstin" id="pBizGstinWrap">GSTIN: <span id="pBizGstin"></span></div>
+            </div>
+          </div>
+
+          <div class="inv-party-box">
+            <div class="inv-party-header">Billed To (Client Details)</div>
+            <div class="inv-party-body">
+              <p class="inv-party-name" id="pClientName"></p>
+              <p class="inv-party-line" id="pClientAddress"></p>
+              <p class="inv-party-line" id="pClientContact"></p>
+              <div class="inv-party-gstin" id="pClientGstinWrap">GSTIN: <span id="pClientGstin"></span></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- D. ITEMISED SERVICES TABLE -->
+        <div class="inv-table-wrap">
+          <table class="inv-table">
+            <thead>
+              <tr>
+                <th class="center" style="width: 7%;">Sr.</th>
+                <th style="width: 41%;">Service Description</th>
+                <th class="center" style="width: 9%;">Qty</th>
+                <th class="num" style="width: 14%;">Rate</th>
+                <th class="num" style="width: 14%;">Taxable Amt</th>
+                <th class="num" style="width: 15%;">Total Amt</th>
+              </tr>
+            </thead>
+            <tbody id="pItemsBody"></tbody>
+          </table>
+        </div>
+
+        <!-- E & F. PAYMENT DETAILS & TOTALS SUMMARY -->
+        <div class="inv-bottom-grid">
+          <div class="inv-bank-box">
+            <div class="inv-party-header">Payment &amp; Bank Details</div>
+            <table class="inv-bank-table">
+              <tr><td class="bank-lbl">Bank Name</td><td class="bank-val" id="pBankName"></td></tr>
+              <tr><td class="bank-lbl">Account Holder</td><td class="bank-val" id="pAccHolder"></td></tr>
+              <tr><td class="bank-lbl">Account Number</td><td class="bank-val" id="pAccNumber"></td></tr>
+              <tr><td class="bank-lbl">IFSC Code</td><td class="bank-val" id="pIfscCode"></td></tr>
+              <tr><td class="bank-lbl">UPI ID</td><td class="bank-val" id="pUpiId"></td></tr>
+            </table>
+          </div>
+
+          <div class="inv-totals-box">
+            <table class="inv-totals-table">
+              <tr>
+                <td class="tot-lbl">Subtotal</td>
+                <td class="tot-val" id="pSubtotal">₹0.00</td>
+              </tr>
+              <tr>
+                <td class="tot-lbl">Discount</td>
+                <td class="tot-val" id="pDiscount">₹0.00</td>
+              </tr>
+              <tr id="pTaxableRow" style="display:none;">
+                <td class="tot-lbl">Taxable Value</td>
+                <td class="tot-val" id="pTaxableValue">₹0.00</td>
+              </tr>
+              <tr>
+                <td class="tot-lbl">GST (<span id="pGstPct">18</span>%)</td>
+                <td class="tot-val" id="pGstAmount">₹0.00</td>
+              </tr>
+              <tr class="grand-row">
+                <td class="tot-lbl">Grand Total</td>
+                <td class="tot-val" id="pGrandTotal">₹0.00</td>
+              </tr>
+              <tr id="pAmountPaidRow" style="display:none;">
+                <td class="tot-lbl">Amount Paid</td>
+                <td class="tot-val" id="pAmountPaid">₹0.00</td>
+              </tr>
+            </table>
+            <div class="inv-payable-bar">
+              <span class="pay-lbl" id="pPayableLabel">Amount Payable</span>
+              <span class="pay-val" id="pAmountPayable">₹0.00</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- AMOUNT IN WORDS -->
+        <div class="inv-words-box">
+          <strong>Amount in Words:</strong> <span id="pAmountWords">Zero Rupees Only</span>
+        </div>
+
+        <!-- G. FOOTER: TERMS, NOTES & AUTHORISED SIGNATURE -->
+        <div class="inv-footer-grid">
+          <div class="inv-terms-block">
+            <p class="inv-terms-title">Payment Terms &amp; Conditions</p>
+            <p class="inv-terms-text" id="pPaymentTerms"></p>
+            <p class="inv-terms-title" id="pNotesHeading">Additional Notes</p>
+            <p class="inv-terms-text" id="pAdditionalNotes"></p>
+          </div>
+          <div class="inv-signature-block">
+            <div class="inv-sig-for">For <span id="pSigBizName">MAXMEDIA CREATIVES</span></div>
+            <div class="inv-sig-line-wrap">
+              <span class="inv-sig-label" id="pSignatoryTitle">Authorised Signatory</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="inv-thankyou" id="pThankYou">Thank you for partnering with MAXMEDIA CREATIVES.</div>
+
+      </article>
+    </section>
+
+  </main>
+
+  <!-- RESET CONFIRMATION MODAL -->
+  <div class="modal-backdrop" id="resetModal" role="dialog" aria-modal="true" aria-labelledby="resetModalTitle">
+    <div class="modal-card">
+      <h3 id="resetModalTitle">Reset Invoice?</h3>
+      <p>This will restore all invoice fields, client details, and service line items to the default MAXMEDIA CREATIVES template.</p>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-outline-dark btn-sm" id="btnCancelReset">Cancel</button>
+        <button type="button" class="btn btn-dark btn-sm" id="btnConfirmReset">Reset Invoice</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const STORAGE_SEQ_KEY = "maxmedia_invoice_seq_v1";
+
+      function formatISODate(d) {
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, "0");
+        const day = String(d.getDate()).padStart(2, "0");
+        return `${y}-${m}-${day}`;
+      }
+
+      function formatDisplayDate(iso) {
+        if (!iso) return "—";
+        const parts = iso.split("-");
+        if (parts.length !== 3) return iso;
+        const dt = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+        if (isNaN(dt.getTime())) return iso;
+        return dt.toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" });
+      }
+
+      const inrFormatter = new Intl.NumberFormat("en-IN", {
+        style: "currency",
+        currency: "INR",
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      });
+
+      function formatINR(num) {
+        const safe = Number.isFinite(num) ? num : 0;
+        return inrFormatter.format(safe);
+      }
+
+      // Indian Numbering System: Convert Amount to Words
+      function numberToIndianWords(amount) {
+        const safe = Math.max(0, Number.isFinite(amount) ? amount : 0);
+        const rupees = Math.floor(safe);
+        const paise = Math.round((safe - rupees) * 100);
+
+        const ones = ["", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine",
+          "Ten", "Eleven", "Twelve", "Thirteen", "Fourteen", "Fifteen", "Sixteen", "Seventeen", "Eighteen", "Nineteen"];
+        const tens = ["", "", "Twenty", "Thirty", "Forty", "Fifty", "Sixty", "Seventy", "Eighty", "Ninety"];
+
+        function twoDigits(n) {
+          if (n === 0) return "";
+          if (n < 20) return ones[n];
+          return tens[Math.floor(n / 10)] + (n % 10 ? " " + ones[n % 10] : "");
+        }
+
+        function threeDigits(n) {
+          const h = Math.floor(n / 100);
+          const rem = n % 100;
+          return (h ? ones[h] + " Hundred" + (rem ? " " : "") : "") + twoDigits(rem);
+        }
+
+        function convertInteger(n) {
+          if (n === 0) return "Zero";
+          const crore = Math.floor(n / 10000000);
+          const lakh = Math.floor((n % 10000000) / 100000);
+          const thousand = Math.floor((n % 100000) / 1000);
+          const hundredPart = n % 1000;
+          const parts = [];
+          if (crore) parts.push(convertInteger(crore) + " Crore");
+          if (lakh) parts.push(twoDigits(lakh) + " Lakh");
+          if (thousand) parts.push(twoDigits(thousand) + " Thousand");
+          if (hundredPart) parts.push(threeDigits(hundredPart));
+          return parts.join(" ");
+        }
+
+        let result = "Rupees " + convertInteger(rupees);
+        if (paise > 0) {
+          result += " and " + twoDigits(paise) + " Paise";
+        }
+        return result + " Only";
+      }
+
+      function getNextInvoiceNumber(increment) {
+        const year = new Date().getFullYear();
+        let seq = 1;
+        try {
+          const saved = parseInt(localStorage.getItem(STORAGE_SEQ_KEY), 10);
+          if (Number.isFinite(saved) && saved >= 1) seq = saved;
+          if (increment) {
+            seq += 1;
+            localStorage.setItem(STORAGE_SEQ_KEY, String(seq));
+          }
+        } catch (e) {
+          if (increment) seq += 1;
+        }
+        return `MMC-${year}-${String(seq).padStart(3, "0")}`;
+      }
+
+      function getDefaults() {
+        const today = new Date();
+        const due = new Date(today);
+        due.setDate(due.getDate() + 15);
+        return {
+          docHeading: "TAX INVOICE",
+          invStatus: "Unpaid",
+          invNumber: getNextInvoiceNumber(false),
+          invDate: formatISODate(today),
+          dueDate: formatISODate(due),
+          placeOfSupply: "Maharashtra (27)",
+          bizName: "MAXMEDIA CREATIVES",
+          bizTagline: "CREATIVE AGENCY  |  GRAPHIC DESIGN  |  SOCIAL MEDIA  |  DIGITAL MARKETING",
+          bizAddress: "402, Studio Wing, Business Park, Andheri West, Mumbai, Maharashtra 400053",
+          bizEmail: "billing@maxmediacreatives.in",
+          bizPhone: "+91 98200 11223",
+          bizGstin: "27AABCM1234F1Z5",
+          clientName: "Aurelia Lifestyle Pvt. Ltd.",
+          clientAddress: "12th Floor, One BKC, Bandra Kurla Complex, Mumbai, Maharashtra 400051",
+          clientEmail: "accounts@aurelialifestyle.in",
+          clientPhone: "+91 98190 44556",
+          clientGstin: "27AAECA9876K1Z2",
+          discountAmount: 0,
+          gstRate: 18,
+          amountPaid: 0,
+          bankName: "HDFC Bank Ltd.",
+          accHolder: "MAXMEDIA CREATIVES",
+          accNumber: "50200048192734",
+          ifscCode: "HDFC0000143",
+          upiId: "maxmediacreatives@hdfcbank",
+          paymentTerms: "1. Payment is due within 15 days from the invoice date.\n2. Please mention the Invoice Number in the payment reference.\n3. Delayed payments may attract interest at 1.5% per month.",
+          additionalNotes: "All creative deliverables, working files, and usage rights transfer upon receipt of full payment. Subject to Mumbai jurisdiction.",
+          signatoryTitle: "Authorised Signatory",
+          thankYouMsg: "Thank you for partnering with MAXMEDIA CREATIVES.",
+          items: [
+            { description: "Brand Identity System & Visual Guidelines (Logo, Typography, Brand Book)", qty: 1, rate: 45000 },
+            { description: "Social Media Management — Monthly Retainer (20 Posts + 8 Reels)", qty: 1, rate: 30000 },
+            { description: "Performance Marketing Ad Creatives & Campaign Setup", qty: 2, rate: 12500 }
+          ]
+        };
+      }
+
+      let state = getDefaults();
+
+      // DOM References
+      const fieldIds = [
+        "docHeading", "invStatus", "invNumber", "invDate", "dueDate", "placeOfSupply",
+        "bizName", "bizTagline", "bizAddress", "bizEmail", "bizPhone", "bizGstin",
+        "clientName", "clientAddress", "clientEmail", "clientPhone", "clientGstin",
+        "discountAmount", "gstRate", "amountPaid",
+        "bankName", "accHolder", "accNumber", "ifscCode", "upiId",
+        "paymentTerms", "additionalNotes", "signatoryTitle", "thankYouMsg"
+      ];
+
+      const els = {};
+      fieldIds.forEach(id => { els[id] = document.getElementById(id); });
+
+      const itemsListEl = document.getElementById("itemsList");
+      const itemCountBadge = document.getElementById("itemCountBadge");
+      const pItemsBody = document.getElementById("pItemsBody");
+
+      function populateFormFromState() {
+        fieldIds.forEach(id => {
+          if (els[id]) els[id].value = state[id];
+        });
+        renderEditorItems();
+        updatePreviewAndTotals();
+      }
+
+      function escapeHtml(str) {
+        return String(str || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function renderEditorItems() {
+        itemsListEl.innerHTML = "";
+        itemCountBadge.textContent = `${state.items.length} ${state.items.length === 1 ? "Item" : "Items"}`;
+
+        state.items.forEach((item, idx) => {
+          const card = document.createElement("div");
+          card.className = "item-card";
+          card.innerHTML = `
+            <div class="item-card-top">
+              <span class="item-index">Service #${idx + 1}</span>
+              <button type="button" class="btn-remove-row" data-remove="${idx}" ${state.items.length === 1 ? 'title="Clear row"' : ''}>Remove</button>
+            </div>
+            <div class="item-card-fields">
+              <div class="form-group">
+                <label>Service Description</label>
+                <input type="text" class="form-control item-desc" data-idx="${idx}" value="${escapeHtml(item.description)}" placeholder="Enter service description" />
+              </div>
+              <div class="form-group">
+                <label>Qty</label>
+                <input type="number" class="form-control item-qty" data-idx="${idx}" min="0" step="1" value="${item.qty}" />
+              </div>
+              <div class="form-group">
+                <label>Rate (₹)</label>
+                <input type="number" class="form-control item-rate" data-idx="${idx}" min="0" step="0.01" value="${item.rate}" />
+              </div>
+            </div>
+            <div class="item-line-preview">
+              <span>Taxable: <strong id="edTaxable_${idx}">₹0.00</strong></span>
+              <span>Total (incl. GST): <strong id="edTotal_${idx}">₹0.00</strong></span>
+            </div>
+          `;
+          itemsListEl.appendChild(card);
+        });
+
+        // Attach listeners to dynamically created item inputs
+        itemsListEl.querySelectorAll(".item-desc").forEach(inp => {
+          inp.addEventListener("input", e => {
+            const idx = Number(e.target.dataset.idx);
+            state.items[idx].description = e.target.value;
+            updatePreviewAndTotals();
+          });
+        });
+
+        itemsListEl.querySelectorAll(".item-qty").forEach(inp => {
+          inp.addEventListener("input", e => {
+            const idx = Number(e.target.dataset.idx);
+            state.items[idx].qty = e.target.value;
+            updatePreviewAndTotals();
+          });
+        });
+
+        itemsListEl.querySelectorAll(".item-rate").forEach(inp => {
+          inp.addEventListener("input", e => {
+            const idx = Number(e.target.dataset.idx);
+            state.items[idx].rate = e.target.value;
+            updatePreviewAndTotals();
+          });
+        });
+
+        itemsListEl.querySelectorAll(".btn-remove-row").forEach(btn => {
+          btn.addEventListener("click", e => {
+            const idx = Number(e.target.dataset.remove);
+            if (state.items.length > 1) {
+              state.items.splice(idx, 1);
+            } else {
+              state.items[0] = { description: "", qty: 1, rate: 0 };
+            }
+            renderEditorItems();
+            updatePreviewAndTotals();
+          });
+        });
+      }
+
+      function updatePreviewAndTotals() {
+        // Validate Dates
+        const dateError = document.getElementById("dateError");
+        if (state.invDate && state.dueDate && state.dueDate < state.invDate) {
+          dateError.classList.add("visible");
+          els.dueDate.classList.add("invalid");
+        } else {
+          dateError.classList.remove("visible");
+          els.dueDate.classList.remove("invalid");
+        }
+
+        // GST rate
+        const gstPct = Math.max(0, Number(state.gstRate) || 0);
+
+        // Validate & compute line items
+        let subtotal = 0;
+        let hasItemError = false;
+        pItemsBody.innerHTML = "";
+
+        state.items.forEach((item, idx) => {
+          const rawQty = Number(item.qty);
+          const rawRate = Number(item.rate);
+          const qtyInput = itemsListEl.querySelector(`.item-qty[data-idx="${idx}"]`);
+          const rateInput = itemsListEl.querySelector(`.item-rate[data-idx="${idx}"]`);
+
+          const qtyInvalid = item.qty === "" || !Number.isFinite(rawQty) || rawQty < 0;
+          const rateInvalid = item.rate === "" || !Number.isFinite(rawRate) || rawRate < 0;
+
+          if (qtyInput) qtyInput.classList.toggle("invalid", qtyInvalid);
+          if (rateInput) rateInput.classList.toggle("invalid", rateInvalid);
+          if (qtyInvalid || rateInvalid) hasItemError = true;
+
+          const safeQty = qtyInvalid ? 0 : rawQty;
+          const safeRate = rateInvalid ? 0 : rawRate;
+          const taxable = Math.round(safeQty * safeRate * 100) / 100;
+          const lineTotal = Math.round(taxable * (1 + gstPct / 100) * 100) / 100;
+          subtotal += taxable;
+
+          const edTaxEl = document.getElementById(`edTaxable_${idx}`);
+          const edTotEl = document.getElementById(`edTotal_${idx}`);
+          if (edTaxEl) edTaxEl.textContent = formatINR(taxable);
+          if (edTotEl) edTotEl.textContent = formatINR(lineTotal);
+
+          const tr = document.createElement("tr");
+          tr.innerHTML = `
+            <td class="center">${idx + 1}</td>
+            <td class="desc-cell">${escapeHtml(item.description || "—")}</td>
+            <td class="center">${safeQty}</td>
+            <td class="num">${formatINR(safeRate)}</td>
+            <td class="num">${formatINR(taxable)}</td>
+            <td class="num bold">${formatINR(lineTotal)}</td>
+          `;
+          pItemsBody.appendChild(tr);
+        });
+
+        subtotal = Math.round(subtotal * 100) / 100;
+        document.getElementById("itemError").classList.toggle("visible", hasItemError);
+
+        // Validate Discount
+        const rawDiscount = Number(state.discountAmount);
+        const discErrorEl = document.getElementById("discountError");
+        let discountInvalid = state.discountAmount === "" ? false : (!Number.isFinite(rawDiscount) || rawDiscount < 0 || rawDiscount > subtotal);
+        els.discountAmount.classList.toggle("invalid", discountInvalid);
+        discErrorEl.classList.toggle("visible", discountInvalid);
+
+        const safeDiscount = Math.min(subtotal, Math.max(0, Number.isFinite(rawDiscount) ? rawDiscount : 0));
+        const taxableValue = Math.max(0, Math.round((subtotal - safeDiscount) * 100) / 100);
+        const gstAmount = Math.round(taxableValue * (gstPct / 100) * 100) / 100;
+        const grandTotal = Math.round((taxableValue + gstAmount) * 100) / 100;
+
+        // Handle Partially Paid Amount & Balance Due
+        const isPartial = state.invStatus === "Partially Paid";
+        const amountPaidGroup = document.getElementById("amountPaidGroup");
+        const amountPaidError = document.getElementById("amountPaidError");
+        amountPaidGroup.style.display = isPartial ? "flex" : "none";
+
+        const rawPaid = Number(state.amountPaid);
+        const paidInvalid = isPartial && state.amountPaid !== "" && (!Number.isFinite(rawPaid) || rawPaid < 0 || rawPaid > grandTotal);
+        els.amountPaid.classList.toggle("invalid", paidInvalid);
+        amountPaidError.classList.toggle("visible", paidInvalid);
+
+        const safePaid = isPartial ? Math.min(grandTotal, Math.max(0, Number.isFinite(rawPaid) ? rawPaid : 0)) : 0;
+        const balancePayable = isPartial ? Math.max(0, Math.round((grandTotal - safePaid) * 100) / 100) : grandTotal;
+
+        // Update Quick Summary Strip
+        const stripLabelEl = document.querySelector(".editor-summary-strip .strip-label");
+        if (stripLabelEl) stripLabelEl.textContent = isPartial ? "Balance Due" : "Amount Payable";
+        document.getElementById("stripPayable").textContent = formatINR(balancePayable);
+        document.getElementById("stripSubtotal").textContent = isPartial
+          ? `Grand Total: ${formatINR(grandTotal)}`
+          : `Subtotal: ${formatINR(subtotal)}`;
+        document.getElementById("stripGst").textContent = isPartial
+          ? `Paid: ${formatINR(safePaid)}`
+          : `GST (${gstPct}%): ${formatINR(gstAmount)}`;
+
+        // Update Preview Header & Meta
+        const bizDisplay = state.bizName.trim() || "MAXMEDIA CREATIVES";
+        document.getElementById("pBizName").textContent = bizDisplay;
+        document.getElementById("pBizName2").textContent = bizDisplay;
+        document.getElementById("pSigBizName").textContent = bizDisplay;
+        document.getElementById("pBizTagline").textContent = state.bizTagline.trim();
+        document.getElementById("pDocHeading").textContent = state.docHeading;
+
+        const statusEl = document.getElementById("pStatus");
+        const statusSlug = state.invStatus.toLowerCase().replace(/\s+/g, "-");
+        statusEl.textContent = state.invStatus.toUpperCase();
+        statusEl.className = "inv-status-pill status-" + statusSlug;
+
+        document.getElementById("pInvNumber").textContent = state.invNumber.trim() || "—";
+        document.getElementById("pInvDate").textContent = formatDisplayDate(state.invDate);
+        document.getElementById("pDueDate").textContent = formatDisplayDate(state.dueDate);
+        document.getElementById("pPlaceOfSupply").textContent = state.placeOfSupply.trim() || "—";
+
+        // Update Business & Client Boxes
+        document.getElementById("pBizAddress").textContent = state.bizAddress.trim();
+        const bizContactParts = [];
+        if (state.bizEmail.trim()) bizContactParts.push(`Email: ${state.bizEmail.trim()}`);
+        if (state.bizPhone.trim()) bizContactParts.push(`Phone: ${state.bizPhone.trim()}`);
+        document.getElementById("pBizContact").textContent = bizContactParts.join("\n");
+
+        const bizGstinWrap = document.getElementById("pBizGstinWrap");
+        if (state.bizGstin.trim()) {
+          bizGstinWrap.style.display = "block";
+          document.getElementById("pBizGstin").textContent = state.bizGstin.trim();
+        } else {
+          bizGstinWrap.style.display = "none";
+        }
+
+        document.getElementById("pClientName").textContent = state.clientName.trim() || "Client Name";
+        document.getElementById("pClientAddress").textContent = state.clientAddress.trim();
+        const clientContactParts = [];
+        if (state.clientEmail.trim()) clientContactParts.push(`Email: ${state.clientEmail.trim()}`);
+        if (state.clientPhone.trim()) clientContactParts.push(`Phone: ${state.clientPhone.trim()}`);
+        document.getElementById("pClientContact").textContent = clientContactParts.join("\n");
+
+        const clientGstinWrap = document.getElementById("pClientGstinWrap");
+        if (state.clientGstin.trim()) {
+          clientGstinWrap.style.display = "block";
+          document.getElementById("pClientGstin").textContent = state.clientGstin.trim();
+        } else {
+          clientGstinWrap.style.display = "none";
+        }
+
+        // Bank Details
+        document.getElementById("pBankName").textContent = state.bankName.trim() || "—";
+        document.getElementById("pAccHolder").textContent = state.accHolder.trim() || "—";
+        document.getElementById("pAccNumber").textContent = state.accNumber.trim() || "—";
+        document.getElementById("pIfscCode").textContent = state.ifscCode.trim() || "—";
+        document.getElementById("pUpiId").textContent = state.upiId.trim() || "—";
+
+        // Totals
+        document.getElementById("pSubtotal").textContent = formatINR(subtotal);
+        document.getElementById("pDiscount").textContent = safeDiscount > 0 ? `- ${formatINR(safeDiscount)}` : formatINR(0);
+        const taxableRow = document.getElementById("pTaxableRow");
+        taxableRow.style.display = safeDiscount > 0 ? "table-row" : "none";
+        document.getElementById("pTaxableValue").textContent = formatINR(taxableValue);
+        document.getElementById("pGstPct").textContent = gstPct;
+        document.getElementById("pGstAmount").textContent = formatINR(gstAmount);
+        document.getElementById("pGrandTotal").textContent = formatINR(grandTotal);
+        const pAmountPaidRow = document.getElementById("pAmountPaidRow");
+        pAmountPaidRow.style.display = isPartial ? "table-row" : "none";
+        document.getElementById("pAmountPaid").textContent = `- ${formatINR(safePaid)}`;
+        document.getElementById("pPayableLabel").textContent = isPartial ? "Balance Due" : "Amount Payable";
+        document.getElementById("pAmountPayable").textContent = formatINR(balancePayable);
+        document.getElementById("pAmountWords").textContent = numberToIndianWords(balancePayable);
+
+        // Footer
+        document.getElementById("pPaymentTerms").textContent = state.paymentTerms.trim() || "—";
+        const notesText = state.additionalNotes.trim();
+        document.getElementById("pNotesHeading").style.display = notesText ? "block" : "none";
+        document.getElementById("pAdditionalNotes").style.display = notesText ? "block" : "none";
+        document.getElementById("pAdditionalNotes").textContent = notesText;
+        document.getElementById("pSignatoryTitle").textContent = state.signatoryTitle.trim() || "Authorised Signatory";
+        document.getElementById("pThankYou").textContent = state.thankYouMsg.trim() || "Thank you for your business.";
+      }
+
+      // Bind standard form fields
+      fieldIds.forEach(id => {
+        if (!els[id]) return;
+        const evt = els[id].tagName === "SELECT" ? "change" : "input";
+        els[id].addEventListener(evt, e => {
+          state[id] = e.target.value;
+          updatePreviewAndTotals();
+        });
+      });
+
+      // Add Service Row
+      document.getElementById("btnAddRow").addEventListener("click", () => {
+        state.items.push({ description: "", qty: 1, rate: 0 });
+        renderEditorItems();
+        updatePreviewAndTotals();
+        const inputs = itemsListEl.querySelectorAll(".item-desc");
+        if (inputs.length) inputs[inputs.length - 1].focus();
+      });
+
+      // Auto-increment Invoice Number
+      document.getElementById("btnNextNum").addEventListener("click", () => {
+        state.invNumber = getNextInvoiceNumber(true);
+        els.invNumber.value = state.invNumber;
+        updatePreviewAndTotals();
+      });
+
+      // Print & Save as PDF
+      function triggerPrint() {
+        const origTitle = document.title;
+        const safeNum = (state.invNumber || "INVOICE").replace(/[^a-zA-Z0-9_-]/g, "_");
+        document.title = `MAXMEDIA_CREATIVES_${safeNum}`;
+        window.print();
+        setTimeout(() => { document.title = origTitle; }, 500);
+      }
+
+      document.getElementById("btnPrint").addEventListener("click", triggerPrint);
+      document.getElementById("btnPdf").addEventListener("click", triggerPrint);
+
+      // Reset Modal
+      const resetModal = document.getElementById("resetModal");
+      document.getElementById("btnReset").addEventListener("click", () => {
+        resetModal.classList.add("open");
+      });
+      document.getElementById("btnCancelReset").addEventListener("click", () => {
+        resetModal.classList.remove("open");
+      });
+      document.getElementById("btnConfirmReset").addEventListener("click", () => {
+        state = getDefaults();
+        populateFormFromState();
+        resetModal.classList.remove("open");
+      });
+      resetModal.addEventListener("click", e => {
+        if (e.target === resetModal) resetModal.classList.remove("open");
+      });
+
+      // Mobile Tab Switching
+      const tabEdit = document.getElementById("tabEdit");
+      const tabPreview = document.getElementById("tabPreview");
+      const editorPanel = document.getElementById("editorPanel");
+      const previewPanel = document.getElementById("previewPanel");
+
+      function setMobileView(view) {
+        if (view === "edit") {
+          tabEdit.classList.add("active");
+          tabPreview.classList.remove("active");
+          editorPanel.classList.remove("mobile-hidden");
+          previewPanel.classList.add("mobile-hidden");
+        } else {
+          tabPreview.classList.add("active");
+          tabEdit.classList.remove("active");
+          previewPanel.classList.remove("mobile-hidden");
+          editorPanel.classList.add("mobile-hidden");
+        }
+      }
+
+      tabEdit.addEventListener("click", () => setMobileView("edit"));
+      tabPreview.addEventListener("click", () => setMobileView("preview"));
+
+      // Initialize mobile state cleanly
+      if (window.innerWidth <= 1080) {
+        setMobileView("edit");
+      }
+
+      // Initial render
+      populateFormFromState();
+    })();
+  </script>
+</body>
+</html>
